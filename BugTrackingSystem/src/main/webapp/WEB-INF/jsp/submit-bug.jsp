@@ -49,6 +49,15 @@
     <h3>Tracked bugs</h3>
     <button id="refreshList" class="btn btn-secondary">Refresh</button>
 </div>
+<div class="col-12 mt-3">
+    <label>Filter by Severity:</label>
+        <select id="filterSeverity" class="form-select" style="width: 200px;">
+            <option value="">All</option>
+            <c:forEach items="${severities}" var="severity">
+                <option value="${severity.name}">${severity.name}</option>
+            </c:forEach>
+        </select>
+</div>
 <table class="table" id="bugTable">
     <thead>
         <tr>
@@ -82,8 +91,8 @@
 
           $.each(data, function(i, bug) {
             tbody.append(
-                "<tr>" +
-                "<td></td>" +
+                "<tr data-severity='" + bug.severity + "'>" +
+                "<td>" + bug.id + "</td>" +
                 "<td>" + bug.title + "</td>" +
                 "<td>" + bug.description + "</td>" +
                 "<td>" + bug.severity + "</td>" +
@@ -131,6 +140,21 @@
 
     $("#refreshList").click(function() {
       loadTrackedBugs();
+    });
+
+
+    $("#filterSeverity").on("change", function () {
+      let selected = $(this).val();
+
+      $("#bugTable tbody tr").each(function () {
+        let rowSeverity = $(this).data("severity");
+
+        if (selected === "" || rowSeverity === selected) {
+          $(this).show();
+        } else {
+          $(this).hide();
+        }
+      });
     });
 
     loadTrackedBugs();
